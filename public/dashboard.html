@@ -1,0 +1,330 @@
+<!-- public/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Smart Attendance</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="taskbar">
+    <div class="taskbar-left">
+      <button class="tab-btn" onclick="openTab('profile')">👤 Profile</button>
+      <button class="tab-btn" onclick="openTab('attendance')">📅 Attendance</button>
+      <button class="tab-btn" onclick="openTab('results')">📖 Results</button>
+      <button class="tab-btn" onclick="openTab('analysis')">📊 Analysis</button>
+      <!-- new tab -->
+      <button class="tab-btn" onclick="openTab('options')">🛰️ Attendance Options</button>
+    </div>
+
+    <div class="taskbar-right">
+      <div class="menu-container">
+        <button class="menu-btn" onclick="toggleMenu()">⋮</button>
+        <div id="shortcutMenu" class="menu-content" aria-hidden="true">
+          <button onclick="openSection('notes')">📘 Class Notes</button>
+          <button onclick="openSection('questions')">📂 Question Banks</button>
+          <button onclick="openSection('timetable')">📅 Time Tables</button>
+          <button onclick="openSection('exams')">📝 Exam Schedules</button>
+          <button onclick="openSection('events')">🎉 Events</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div id="profile" class="tab-section">
+    <h2>Student Profile</h2>
+    <p><strong>Name:</strong> Kamalesh</p>
+    <p><strong>Roll No:</strong> 24IT1347</p>
+    <p><strong>Department:</strong> IT</p>
+  </div>
+
+  <div id="attendance" class="tab-section" style="display:none;">
+    <h2>Attendance Record (sample)</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          <!-- sample rows — keep as-is -->
+          <tr><td>01-Jul-2025</td><td>Present</td></tr>
+          <tr><td>02-Jul-2025</td><td>Present</td></tr>
+          <tr><td>03-Jul-2025</td><td>Absent</td></tr>
+          <tr><td>04-Jul-2025</td><td>Present</td></tr>
+          <tr><td>05-Jul-2025</td><td>Present</td></tr>
+          <tr><td>06-Jul-2025</td><td>Present</td></tr>
+          <tr><td>07-Jul-2025</td><td>Absent</td></tr>
+          <tr><td>08-Jul-2025</td><td>Present</td></tr>
+          <tr><td>09-Jul-2025</td><td>Present</td></tr>
+          <tr><td>10-Jul-2025</td><td>Present</td></tr>
+          <tr><td>11-Jul-2025</td><td>Present</td></tr>
+          <tr><td>12-Jul-2025</td><td>Present</td></tr>
+          <tr><td>13-Jul-2025</td><td>Absent</td></tr>
+          <tr><td>14-Jul-2025</td><td>Present</td></tr>
+          <tr><td>15-Jul-2025</td><td>Present</td></tr>
+
+          <tr><td>01-Aug-2025</td><td>Present</td></tr>
+          <tr><td>02-Aug-2025</td><td>Absent</td></tr>
+          <tr><td>03-Aug-2025</td><td>Present</td></tr>
+          <tr><td>04-Aug-2025</td><td>Present</td></tr>
+          <tr><td>05-Aug-2025</td><td>Absent</td></tr>
+          <tr><td>06-Aug-2025</td><td>Present</td></tr>
+          <tr><td>07-Aug-2025</td><td>Present</td></tr>
+          <tr><td>08-Aug-2025</td><td>Present</td></tr>
+          <tr><td>09-Aug-2025</td><td>Present</td></tr>
+          <tr><td>10-Aug-2025</td><td>Present</td></tr>
+          <tr><td>11-Aug-2025</td><td>Present</td></tr>
+          <tr><td>12-Aug-2025</td><td>Present</td></tr>
+          <tr><td>13-Aug-2025</td><td>Present</td></tr>
+          <tr><td>14-Aug-2025</td><td>Present</td></tr>
+          <tr><td>15-Aug-2025</td><td>Present</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-wrap"><canvas id="attendanceChart"></canvas></div>
+  </div>
+
+  <div id="results" class="tab-section" style="display:none;">
+    <h2>Exam Results</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Exam</th><th>Data Structures</th><th>Java</th><th>Maths</th><th>Data Analytics</th><th>Digital Logic</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Model 1</td><td>72</td><td>70</td><td>67</td><td>73</td><td>68</td></tr>
+          <tr><td>Model 2</td><td>78</td><td>75</td><td>74</td><td>77</td><td>72</td></tr>
+          <tr><td>Model 3</td><td>81</td><td>80</td><td>79</td><td>83</td><td>85</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-wrap"><canvas id="resultChart"></canvas></div>
+  </div>
+
+  <div id="analysis" class="tab-section" style="display:none;">
+    <h2>Overall Analysis</h2>
+    <p>Average attendance vs average marks.</p>
+    <div class="chart-wrap"><canvas id="analysisChart"></canvas></div>
+  </div>
+
+  <!-- New Attendance Options Section -->
+  <div id="options" class="tab-section" style="display:none;">
+    <h2>Attendance Options</h2>
+    <p>Select how you want to interact with attendance system:</p>
+    <button onclick="window.location.href='gps.html'">📍 Mark Attendance (GPS)</button>
+    <button onclick="window.location.href='teacher.html'">👩‍🏫 Teacher Panel</button>
+  </div>
+
+  <!-- Shortcut sections -->
+  <div id="notes" class="shortcut-section" style="display:none;">
+    <h2>Class Notes</h2><p>Placeholder for notes/links/uploads.</p>
+  </div>
+  <div id="questions" class="shortcut-section" style="display:none;">
+    <h2>Question Banks</h2><p>Placeholder for question banks.</p>
+  </div>
+  <div id="timetable" class="shortcut-section" style="display:none;">
+    <h2>Time Table</h2><p>Placeholder for class timetable.</p>
+  </div>
+  <div id="exams" class="shortcut-section" style="display:none;">
+    <h2>Exam Schedules</h2><p>Placeholder for exam schedules.</p>
+  </div>
+  <div id="events" class="shortcut-section" style="display:none;">
+    <h2>Events</h2><p>Placeholder for events and announcements.</p>
+  </div>
+
+    <!-- accessibility floating button + panel -->
+  <div id="accessibility-btn" title="Accessibility tools">⚙</div>
+
+  <div id="accessibility-panel" aria-hidden="true" role="dialog" aria-label="Accessibility tools">
+    <div class="panel-head">
+      <h4>Accessibility Tools</h4>
+      <div>
+        <button id="access-pin" title="Pin">📌</button>
+        <button id="access-close" title="Close">✖</button>
+      </div>
+    </div>
+
+    <div class="panel-tabs" role="tablist" aria-label="Tools">
+      <button data-tool="calculator" class="active">Calculator</button>
+      <button data-tool="alarm">Alarm</button>
+      <button data-tool="stopwatch">Stopwatch</button>
+      <button data-tool="timer">Timer</button>
+      <button data-tool="calendar">Calendar</button>
+      <button data-tool="tic-tac-toe">TicTacToe</button>
+      <button data-tool="rps">RPS</button>
+    </div>
+
+    <div class="tools">
+      <!-- Calculator -->
+      <div id="calculator" class="access-tool active">
+        <input id="calc-display" placeholder="0" readonly style="width:100%; padding:10px; font-size:18px; border-radius:8px; border:1px solid #e6eef7;">
+        <div class="calc-grid" aria-hidden="false">
+          <!-- row 1 -->
+          <button data-calc="7">7</button><button data-calc="8">8</button><button data-calc="9">9</button><button data-calc="/">÷</button>
+          <!-- row 2 -->
+          <button data-calc="4">4</button><button data-calc="5">5</button><button data-calc="6">6</button><button data-calc="*">×</button>
+          <!-- row 3 -->
+          <button data-calc="1">1</button><button data-calc="2">2</button><button data-calc="3">3</button><button data-calc="-">−</button>
+          <!-- row 4 -->
+          <button data-calc="0">0</button><button data-calc=".">.</button><button id="calc-clear">C</button><button data-calc="+">+</button>
+          <!-- row 5 -->
+          <button id="calc-eval" style="grid-column: span 4; background:#43a047; color:#fff;">=</button>
+        </div>
+      </div>
+
+      <!-- Alarm -->
+      <div id="alarm" class="access-tool">
+        <div>
+          <label>Alarm time (HH:MM)</label>
+          <div class="kb-row">
+            <input id="alarm-time" placeholder="14:30" />
+            <button id="set-alarm" class="tool-btn">Set Alarm</button>
+          </div>
+          <div id="alarm-list" style="margin-top:10px; font-size:13px; color:#374151;"></div>
+        </div>
+      </div>
+
+      <!-- Stopwatch -->
+      <div id="stopwatch" class="access-tool">
+        <div class="time-display" id="sw-display">00:00.00</div>
+        <div class="kb-row">
+          <button id="sw-start" class="tool-btn">Start</button>
+          <button id="sw-pause" class="tool-btn">Pause</button>
+          <button id="sw-reset" class="tool-btn">Reset</button>
+        </div>
+      </div>
+
+      <!-- Timer -->
+      <div id="timer" class="access-tool">
+        <label>Set minutes:seconds</label>
+        <div class="kb-row">
+          <input id="timer-min" placeholder="mm" />
+          <input id="timer-sec" placeholder="ss" />
+        </div>
+        <div class="time-display" id="timer-display">00:00</div>
+        <div class="kb-row">
+          <button id="timer-start" class="tool-btn">Start</button>
+          <button id="timer-stop" class="tool-btn">Stop</button>
+          <button id="timer-reset" class="tool-btn">Reset</button>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div id="calendar" class="access-tool">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button id="cal-prev" class="tool-btn">‹</button>
+          <div id="cal-head" style="font-weight:600"></div>
+          <button id="cal-next" class="tool-btn">›</button>
+        </div>
+        <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px;"></div>
+      </div>
+
+      <!-- Tic-Tac-Toe -->
+      <div id="tic-tac-toe" class="access-tool">
+        <div id="ttt-status" style="font-weight:600"></div>
+        <div class="ttt-board" id="ttt-board"></div>
+        <div style="margin-top:8px;">
+          <button id="ttt-reset" class="tool-btn">New Game</button>
+        </div>
+      </div>
+
+      <!-- Rock Paper Scissors -->
+      <div id="rps" class="access-tool">
+        <div id="rps-result" style="font-weight:600"></div>
+        <div class="rps-row">
+          <button data-rps="rock">Rock</button>
+          <button data-rps="paper">Paper</button>
+          <button data-rps="scissors">Scissors</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Floating Accessibility Button -->
+<div id="accessBtn">+</div>
+
+<!-- Menu that opens when clicking button -->
+<div id="accessMenu" class="hidden">
+  <button onclick="openCalculator()">Calculator</button>
+  <button onclick="openAlarm()">Alarm</button>
+  <button onclick="openStopwatch()">Stopwatch</button>
+  <button onclick="openTimer()">Timer</button>
+  <button onclick="openCalendar()">Calendar</button>
+  <button onclick="openGame()">Mini Game</button>
+</div>
+<style>#accessBtn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e88e5;
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 1000;
+  border: none;
+}
+
+#accessMenu {
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  padding: 12px;
+  display: none; /* hidden initially */
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+
+#accessMenu button {
+  padding: 8px;
+  border: none;
+  background: #f0f0f0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+</style>
+  <script src="js/tabs.js"></script>
+  <script src="js/charts.js"></script>
+  <!-- accessibility script (new) -->
+  <script src="accessibility.js"></script>
+  <script>
+const accessBtn = document.getElementById("accessBtn");
+const accessMenu = document.getElementById("accessMenu");
+
+accessBtn.addEventListener("click", () => {
+  accessMenu.classList.toggle("hidden");
+});
+
+// Placeholder functions for features
+function openCalculator() { alert("Calculator coming soon!"); }
+function openAlarm() { alert("Alarm feature coming soon!"); }
+function openStopwatch() { alert("Stopwatch feature coming soon!"); }
+function openTimer() { alert("Timer feature coming soon!"); }
+function openCalendar() { alert("Calendar feature coming soon!"); }
+function openGame() { alert("Game feature coming soon!"); }
+</script>
+<button id="accessBtn">⚙</button>
+
+<div id="accessMenu">
+  <button onclick="openCalculator()">🧮 Calculator</button>
+  <button onclick="openAlarm()">⏰ Alarm</button>
+  <button onclick="openStopwatch()">⏱ Stopwatch</button>
+  <button onclick="openTimer()">⏲ Timer</button>
+  <button onclick="openCalendar()">📅 Calendar</button>
+  <button onclick="openGame()">🎮 Game</button>
+</div>
+<script src="accessibility.js"></script>
+</body>
+</html>

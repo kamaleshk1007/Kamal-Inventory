@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Create Session — Teacher</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial; margin: 24px; background: #f6f8fb; }
+    .card { background:#fff;padding:18px;border-radius:10px;max-width:520px;margin:auto;box-shadow:0 8px 24px rgba(2,6,23,0.06)}
+    input,button { padding:10px; margin-top:8px; border-radius:8px; border:1px solid #ddd; width:100%; }
+    button { background:#1e88e5;color:#fff;border:none;cursor:pointer }
+    small{color:#666}
+#accessBtn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e88e5;
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 1000;
+  border: none;
+}
+
+#accessMenu {
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  padding: 12px;
+  display: none; /* hidden initially */
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+
+#accessMenu button {
+  padding: 8px;
+  border: none;
+  background: #f0f0f0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Create Attendance Session</h2>
+    <label>Teacher ID</label>
+    <input id="teacherId" placeholder="T001" />
+    <label>Duration (minutes)</label>
+    <input id="duration" type="number" value="10" />
+    <button id="createBtn">Create Session</button>
+    <p id="result" style="margin-top:12px"></p>
+  </div>
+
+  <script>
+    document.getElementById('createBtn').addEventListener('click', async () => {
+      const teacherId = document.getElementById('teacherId').value.trim() || "T001";
+      const duration = parseInt(document.getElementById('duration').value) || 10;
+      const result = document.getElementById('result');
+
+      if (!navigator.geolocation) {
+        result.innerText = "GPS not supported on this device.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        try {
+          const res = await fetch('/api/create-session', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    teacher_id: "teacher1",
+    latitude: pos.coords.latitude,
+    longitude: pos.coords.longitude,
+    radius_meters: 30,
+    duration_minutes: 10
+  })
+});
+const data = await res.json();
+
+          if (data.success) {
+            result.innerHTML = `✅ Session Created!<br>Share this link with students: <a href="${data.link}" target="_blank">${data.link}</a>`;
+          } else {
+            result.innerText = "❌ Error: " + (data.error || "Unknown");
+          }
+        } catch (err) {
+          result.innerText = "❌ Network/server error: " + err;
+        }
+      }, (err) => {
+        result.innerText = "❌ GPS error: " + err.message;
+      }, { enableHighAccuracy: true });
+    });
+  </script>
+  <!-- Floating Accessibility Button -->
+<div id="accessBtn">+</div>
+
+<!-- Menu that opens when clicking button -->
+<div id="accessMenu" class="hidden">
+  <button onclick="openCalculator()">Calculator</button>
+  <button onclick="openAlarm()">Alarm</button>
+  <button onclick="openStopwatch()">Stopwatch</button>
+  <button onclick="openTimer()">Timer</button>
+  <button onclick="openCalendar()">Calendar</button>
+  <button onclick="openGame()">Mini Game</button>
+</div>
+<script>
+const accessBtn = document.getElementById("accessBtn");
+const accessMenu = document.getElementById("accessMenu");
+
+accessBtn.addEventListener("click", () => {
+  accessMenu.classList.toggle("hidden");
+});
+
+// Placeholder functions for features
+function openCalculator() { alert("Calculator coming soon!"); }
+function openAlarm() { alert("Alarm feature coming soon!"); }
+function openStopwatch() { alert("Stopwatch feature coming soon!"); }
+function openTimer() { alert("Timer feature coming soon!"); }
+function openCalendar() { alert("Calendar feature coming soon!"); }
+function openGame() { alert("Game feature coming soon!"); }
+</script>
+<button id="accessBtn">⚙</button>
+
+<div id="accessMenu">
+  <button onclick="openCalculator()">🧮 Calculator</button>
+  <button onclick="openAlarm()">⏰ Alarm</button>
+  <button onclick="openStopwatch()">⏱ Stopwatch</button>
+  <button onclick="openTimer()">⏲ Timer</button>
+  <button onclick="openCalendar()">📅 Calendar</button>
+  <button onclick="openGame()">🎮 Game</button>
+</div>
+<script src="accessibility.js"></script>
+</body>
+</html>

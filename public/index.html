@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart GPS Attendance</title>
+</head>
+<body>
+  <style>#accessBtn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e88e5;
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 1000;
+  border: none;
+}
+
+#accessMenu {
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  padding: 12px;
+  display: none; /* hidden initially */
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+}
+
+#accessMenu button {
+  padding: 8px;
+  border: none;
+  background: #f0f0f0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+</style>
+  <!-- Floating Accessibility Button -->
+<div id="accessBtn">+</div>
+
+<!-- Menu that opens when clicking button -->
+<div id="accessMenu" class="hidden">
+  <button onclick="openCalculator()">Calculator</button>
+  <button onclick="openAlarm()">Alarm</button>
+  <button onclick="openStopwatch()">Stopwatch</button>
+  <button onclick="openTimer()">Timer</button>
+  <button onclick="openCalendar()">Calendar</button>
+  <button onclick="openGame()">Mini Game</button>
+</div>
+
+  <h2>Student Attendance</h2>
+  <input type="text" id="name" placeholder="Enter your name" required />
+  <button id="markBtn">Mark Attendance</button>
+  <p id="status"></p>
+
+  <script>
+    document.getElementById("markBtn").addEventListener("click", () => {
+      const studentName = document.getElementById("name").value.trim();
+      if (!studentName) {
+        document.getElementById("status").textContent = "⚠️ Please enter your name";
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        document.getElementById("status").textContent = "❌ Geolocation not supported";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const latitude = pos.coords.latitude;
+          const longitude = pos.coords.longitude;
+
+          fetch("/api/mark-attendance", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ student_name: studentName, latitude, longitude })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              document.getElementById("status").textContent = "✅ Attendance marked successfully!";
+            } else {
+              document.getElementById("status").textContent = "❌ Error: " + data.error;
+            }
+          })
+          .catch(err => {
+            document.getElementById("status").textContent = "❌ Request failed: " + err;
+          });
+        },
+        (err) => {
+          document.getElementById("status").textContent = "❌ Location error: " + err.message;
+        }
+      );
+    });
+  </script>
+  <script>
+const accessBtn = document.getElementById("accessBtn");
+const accessMenu = document.getElementById("accessMenu");
+
+accessBtn.addEventListener("click", () => {
+  accessMenu.classList.toggle("hidden");
+});
+
+// Placeholder functions for features
+function openCalculator() { alert("Calculator coming soon!"); }
+function openAlarm() { alert("Alarm feature coming soon!"); }
+function openStopwatch() { alert("Stopwatch feature coming soon!"); }
+function openTimer() { alert("Timer feature coming soon!"); }
+function openCalendar() { alert("Calendar feature coming soon!"); }
+function openGame() { alert("Game feature coming soon!"); }
+</script>
+<button id="accessBtn">⚙</button>
+
+<div id="accessMenu">
+  <button onclick="openCalculator()">🧮 Calculator</button>
+  <button onclick="openAlarm()">⏰ Alarm</button>
+  <button onclick="openStopwatch()">⏱ Stopwatch</button>
+  <button onclick="openTimer()">⏲ Timer</button>
+  <button onclick="openCalendar()">📅 Calendar</button>
+  <button onclick="openGame()">🎮 Game</button>
+</div>
+<script src="accessibility.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+// public/js/accessibility.js
+document.addEventListener("DOMContentLoaded", () => {
+  // UI references
+  const accBtn = document.getElementById("accessibility-btn");
+  const panel = document.getElementById("accessibility-panel");
+  const closeBtn = document.getElementById("access-close");
+  const pinBtn = document.getElementById("access-pin");
+  const tabs = Array.from(document.querySelectorAll("#accessibility-panel .panel-tabs button"));
+  const tools = Array.from(document.querySelectorAll(".access-tool"));
+
+  // toggle panel
+  let pinned = false;
+  accBtn.addEventListener("click", () => {
+    panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+  });
+  closeBtn.addEventListener("click", () => {
+    if (!pinned) panel.style.display = "none";
+  });
+  pinBtn.addEventListener("click", () => {
+    pinned = !pinned;
+    pinBtn.textContent = pinned ? "📌" : "📌";
+  });
+
+  // tab switching
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      const toolId = btn.dataset.tool;
+      tools.forEach(t => t.classList.remove("active"));
+      const show = document.getElementById(toolId);
+      if (show) show.classList.add("active");
+    });
+  });
+
+  /* ---------------- Calculator ---------------- */
+  const calcDisplay = document.getElementById("calc-display");
+  let calcExpr = "";
+  document.querySelectorAll("[data-calc]").forEach(b => {
+    b.addEventListener("click", () => {
+      calcExpr += b.dataset.calc;
+      calcDisplay.value = calcExpr;
+    });
+  });
+  document.getElementById("calc-clear").addEventListener("click", () => {
+    calcExpr = "";
+    calcDisplay.value = "";
+  });
+  document.getElementById("calc-eval").addEventListener("click", () => {
+    try {
+      // safe-ish evaluate: allow only numbers and operators
+      const safe = calcExpr.replace(/[^0-9+\-*/().]/g, "");
+      const result = Function('"use strict";return (' + safe + ')')();
+      calcDisplay.value = result;
+      calcExpr = String(result);
+    } catch (e) {
+      calcDisplay.value = "Error";
+      calcExpr = "";
+    }
+  });
+
+  /* ---------------- Alarm ---------------- */
+  const alarmList = document.getElementById("alarm-list");
+  const alarms = [];
+  document.getElementById("set-alarm").addEventListener("click", () => {
+    const timeStr = document.getElementById("alarm-time").value.trim();
+    if (!/^\d{1,2}:\d{2}$/.test(timeStr)) {
+      alert("Enter time as HH:MM (24h)");
+      return;
+    }
+    alarms.push(timeStr);
+    renderAlarms();
+  });
+  function renderAlarms() {
+    alarmList.innerHTML = alarms.length ? alarms.map(t => `<div>${t}</div>`).join("") : "<div>No alarms set</div>";
+  }
+  // check alarms
+  setInterval(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,"0");
+    const mm = String(now.getMinutes()).padStart(2,"0");
+    const cur = `${hh}:${mm}`;
+    if (alarms.includes(cur)) {
+      alert("🔔 Alarm: " + cur);
+      // remove the fired alarm (single-shot)
+      const idx = alarms.indexOf(cur);
+      if (idx >= 0) alarms.splice(idx,1);
+      renderAlarms();
+    }
+  }, 1000);
+
+  /* ---------------- Stopwatch ---------------- */
+  let swInterval = null, swStart = null, swElapsed = 0;
+  const swDisplay = document.getElementById("sw-display");
+  function formatTime(ms) {
+    const total = Math.floor(ms);
+    const seconds = Math.floor(total/1000);
+    const msRem = String(Math.floor(total%1000)).padStart(3,"0").slice(0,2);
+    const mm = String(Math.floor(seconds/60)).padStart(2,"0");
+    const ss = String(seconds%60).padStart(2,"0");
+    return `${mm}:${ss}.${msRem}`;
+  }
+  document.getElementById("sw-start").addEventListener("click", () => {
+    if (swInterval) return;
+    swStart = Date.now();
+    swInterval = setInterval(() => {
+      const elapsed = swElapsed + (Date.now() - swStart);
+      swDisplay.textContent = formatTime(elapsed);
+    }, 50);
+  });
+  document.getElementById("sw-pause").addEventListener("click", () => {
+    if (!swInterval) return;
+    clearInterval(swInterval);
+    swInterval = null;
+    swElapsed += (Date.now() - swStart);
+  });
+  document.getElementById("sw-reset").addEventListener("click", () => {
+    clearInterval(swInterval);
+    swInterval = null;
+    swElapsed = 0;
+    swStart = null;
+    swDisplay.textContent = "00:00.00";
+  });
+
+  /* ---------------- Timer ---------------- */
+  let timerInterval = null, timerRemaining = 0;
+  const timerDisplay = document.getElementById("timer-display");
+  document.getElementById("timer-start").addEventListener("click", () => {
+    const m = parseInt(document.getElementById("timer-min").value) || 0;
+    const s = parseInt(document.getElementById("timer-sec").value) || 0;
+    timerRemaining = (m*60 + s) * 1000;
+    if (timerRemaining <= 0) { alert("Set timer > 0"); return; }
+    clearInterval(timerInterval);
+    const end = Date.now() + timerRemaining;
+    timerInterval = setInterval(() => {
+      timerRemaining = end - Date.now();
+      if (timerRemaining <= 0) {
+        clearInterval(timerInterval);
+        timerDisplay.textContent = "00:00";
+        alert("⏰ Timer finished");
+        return;
+      }
+      const mm = String(Math.floor(timerRemaining/60000)).padStart(2,"0");
+      const ss = String(Math.floor((timerRemaining%60000)/1000)).padStart(2,"0");
+      timerDisplay.textContent = `${mm}:${ss}`;
+    }, 250);
+  });
+  document.getElementById("timer-stop").addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  });
+  document.getElementById("timer-reset").addEventListener("click", () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRemaining = 0;
+    timerDisplay.textContent = "00:00";
+    document.getElementById("timer-min").value = "";
+    document.getElementById("timer-sec").value = "";
+  });
+
+  /* ---------------- Calendar ---------------- */
+  let calDate = new Date();
+  const calHead = document.getElementById("cal-head");
+  const calGrid = document.getElementById("cal-grid");
+  function renderCalendar(d) {
+    calGrid.innerHTML = "";
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    const first = new Date(year, month, 1);
+    const startDay = first.getDay(); // 0=Sun
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    calHead.textContent = d.toLocaleString(undefined, { month: "long", year: "numeric" });
+    // fill blanks
+    for (let i=0;i<startDay;i++) {
+      const el = document.createElement("div"); el.textContent = ""; calGrid.appendChild(el);
+    }
+    for (let day=1; day<=daysInMonth; day++) {
+      const el = document.createElement("div");
+      el.style.padding = "8px";
+      el.style.borderRadius = "6px";
+      el.style.textAlign = "center";
+      el.textContent = day;
+      el.addEventListener("click", () => alert(`Selected: ${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`));
+      calGrid.appendChild(el);
+    }
+  }
+  document.getElementById("cal-prev").addEventListener("click", () => { calDate.setMonth(calDate.getMonth()-1); renderCalendar(calDate); });
+  document.getElementById("cal-next").addEventListener("click", () => { calDate.setMonth(calDate.getMonth()+1); renderCalendar(calDate); });
+  renderCalendar(calDate);
+
+  /* ---------------- Tic Tac Toe ---------------- */
+  const tttBoard = document.getElementById("ttt-board");
+  const tttStatus = document.getElementById("ttt-status");
+  let tttState = Array(9).fill("");
+  let tttTurn = "X";
+  function tttRender() {
+    tttBoard.innerHTML = "";
+    for (let i=0;i<9;i++) {
+      const cell = document.createElement("div");
+      cell.className = "ttt-cell";
+      cell.textContent = tttState[i];
+      cell.addEventListener("click", () => {
+        if (tttState[i] || checkTttWinner()) return;
+        tttState[i] = tttTurn;
+        tttTurn = tttTurn === "X" ? "O" : "X";
+        updateTttStatus();
+        tttRender();
+      });
+      tttBoard.appendChild(cell);
+    }
+  }
+  function checkTttWinner() {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const w of wins) {
+      const [a,b,c] = w;
+      if (tttState[a] && tttState[a] === tttState[b] && tttState[b] === tttState[c]) return tttState[a];
+    }
+    if (tttState.every(x=>x)) return "draw";
+    return null;
+  }
+  function updateTttStatus() {
+    const winner = checkTttWinner();
+    if (winner === "draw") tttStatus.textContent = "It's a draw";
+    else if (winner) tttStatus.textContent = `Winner: ${winner}`;
+    else tttStatus.textContent = `Turn: ${tttTurn}`;
+  }
+  document.getElementById("ttt-reset").addEventListener("click", () => {
+    tttState = Array(9).fill(""); tttTurn="X"; updateTttStatus(); tttRender();
+  });
+  tttResetStart();
+  function tttResetStart() { updateTttStatus(); tttRender(); }
+
+  /* ---------------- Rock Paper Scissors ---------------- */
+  const rpsResult = document.getElementById("rps-result");
+  document.querySelectorAll("[data-rps]").forEach(b => {
+    b.addEventListener("click", () => {
+      const user = b.dataset.rps;
+      const choices = ["rock","paper","scissors"];
+      const comp = choices[Math.floor(Math.random()*3)];
+      let out = "";
+      if (user === comp) out = `Draw — both ${user}`;
+      else if ((user==="rock"&&comp==="scissors")||(user==="scissors"&&comp==="paper")||(user==="paper"&&comp==="rock")) out = `You win — ${user} beats ${comp}`;
+      else out = `You lose — ${comp} beats ${user}`;
+      rpsResult.textContent = out;
+    });
+  });
+
+  // expose a function to programmatically open the panel (optional)
+  window.openAccessibility = () => { panel.style.display = "flex"; };
+
+});
