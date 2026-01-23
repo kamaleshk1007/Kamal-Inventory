@@ -4,7 +4,7 @@ const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
 const app = express();
 const PORT = 3000;
-
+//app
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -117,3 +117,4 @@ app.use(express.static(path.join(__dirname, "public")));
 app.listen(PORT, () => {
   console.log(`✅ Server listening on http://localhost:${PORT}`);
 });
+
